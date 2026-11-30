@@ -522,7 +522,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
   .badge {
     background: #171c2b; border: 1px solid var(--border); padding: 5px 12px;
     border-radius: 99px; font-size: 12px; font-weight: 500;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    cursor: default;
   }
+  .badge:hover { transform: translateY(-1px); border-color: #3b4563; }
   .badge.green { color: #34d399; border-color: rgba(16,185,129,0.35); }
   .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
   @keyframes fadeInUp {
@@ -652,10 +655,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <span style="font-size:12px;color:var(--muted);">13 Tools · 4 Resources · 2 Prompts · Hybrid RRF · 2-Phase Preview Token · SHA-256 Saga Chain · Outbound DLP & RBAC</span>
   </div>
   <div class="badges">
-    <span class="badge" id="rbac-badge" style="color:#93c5fd;border-color:rgba(59,130,246,0.35);">🔑 Role: admin</span>
-    <span class="badge green">✓ Standard Eval: 80/80 (100%)</span>
-    <span class="badge green">✓ Adversarial Eval: 20/20 (100%)</span>
-    <span class="badge green">✓ Pytest: 158/158 Passed</span>
+    <span class="badge" id="rbac-badge" title="Active Role-Based Access Control persona" style="color:#93c5fd;border-color:rgba(59,130,246,0.35);">🔑 Role: admin</span>
+    <span class="badge green" title="Deterministic benchmark suite covering tool execution contracts">✓ Standard Eval: 80/80 (100%)</span>
+    <span class="badge green" title="Adversarial evaluation suite testing prompt-injection and DLP leakage defense">✓ Adversarial Eval: 20/20 (100%)</span>
+    <span class="badge green" title="Full unit and integration test suite passing status">✓ Pytest: 158/158 Passed</span>
   </div>
 </header>
 
