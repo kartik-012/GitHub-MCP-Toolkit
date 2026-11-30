@@ -609,6 +609,17 @@ INDEX_HTML = r"""<!DOCTYPE html>
   .toast.success { border-color: rgba(16,185,129,0.5); color: #34d399; }
   .toast.info { border-color: rgba(59,130,246,0.5); color: #93c5fd; }
   @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  tbody tr { transition: background 0.15s ease; }
+  tbody tr:hover { background: rgba(59,130,246,0.06); }
+  .label-pill {
+    display: inline-block; background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.3);
+    color: #93c5fd; padding: 2px 7px; border-radius: 99px; font-size: 11px; margin: 1px 2px;
+  }
+  .state-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  }
+  .state-pill.open { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .state-pill.closed { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
 </style>
 </head>
 <body>
@@ -801,8 +812,8 @@ function renderIssues(list) {
       <td class="mono">#${i.number}</td>
       <td>${i.repo}</td>
       <td>${i.title}</td>
-      <td class="mono" style="color:#93c5fd">${(i.labels||[]).join(', ') || '-'}</td>
-      <td style="color:${i.state==='open'?'#34d399':'#f87171'}">${i.state}</td>
+      <td class="mono">${(i.labels||[]).length ? i.labels.map(l => `<span class="label-pill">${l}</span>`).join('') : '<span style="color:var(--muted)">-</span>'}</td>
+      <td><span class="state-pill ${i.state==='open'?'open':'closed'}">${i.state}</span></td>
     </tr>
   `).join('');
 }
