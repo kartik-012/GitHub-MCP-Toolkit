@@ -593,6 +593,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
+  pre:hover { border-color: #2e3852; }
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: #090b10; border-radius: 4px; }
   ::-webkit-scrollbar-thumb { background: #2d3548; border-radius: 4px; }
@@ -849,6 +850,7 @@ async function apiCall(payload) {
   const d = await res.json();
   out.textContent = JSON.stringify(d.result || d, null, 2);
   flashElement('out-box');
+  showToast(`Action '${payload.action || 'execute'}' completed`, 'success');
   refreshState();
   return d;
 }
