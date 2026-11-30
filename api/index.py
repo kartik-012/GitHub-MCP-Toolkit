@@ -709,7 +709,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
       <p>Structured JSON response from the MCP server:</p>
       <pre id="out-box">// Click any action on the left to inspect the guardrail response...</pre>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:8px;">
-        <h2 style="margin-bottom:0;font-size:14px;">Repository Issues State</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <h2 style="margin-bottom:0;font-size:14px;">Repository Issues State</h2>
+          <span id="issue-count" class="badge" style="font-size:11px;padding:2px 8px;color:var(--muted);">0</span>
+        </div>
         <input type="text" id="issue-filter" placeholder="Filter issues..." style="width:160px;margin-bottom:0;padding:4px 8px;font-size:11.5px;" oninput="filterIssues()" />
       </div>
       <table>
@@ -807,7 +810,16 @@ async function runBulk(confirmed) {
 let cachedIssues = [];
 
 function renderIssues(list) {
-  document.getElementById('issues-tb').innerHTML = list.map(i => `
+  const countEl = document.getElementById('issue-count');
+  if (countEl) {
+    countEl.textContent = list.length === cachedIssues.length ? `${list.length}` : `${list.length} / ${cachedIssues.length}`;
+  }
+  const tb = document.getElementById('issues-tb');
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px 10px;">No matching repository issues found.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map(i => `
     <tr>
       <td class="mono">#${i.number}</td>
       <td>${i.repo}</td>
