@@ -554,6 +554,11 @@ INDEX_HTML = r"""<!DOCTYPE html>
   .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 14px 0;
+  }
   input {
     width: 100%; background: #090b10; border: 1px solid #2e364f; color: var(--text);
     padding: 10px 12px; border-radius: 8px; font-size: 13.5px; margin-bottom: 10px;
