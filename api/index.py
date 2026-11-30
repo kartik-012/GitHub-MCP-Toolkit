@@ -795,6 +795,7 @@ async function routeNow() {
   const pill = isMatched
     ? `<span class="state-pill open" style="margin-right:8px;">ROUTED</span>`
     : `<span class="state-pill closed" style="margin-right:8px;">REJECTED</span>`;
+  box.style.borderColor = isMatched ? 'rgba(59,130,246,0.45)' : 'rgba(239,68,68,0.45)';
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
     <span>${pill}Matched MCP Tool: <strong class="mono" style="color:${isMatched ? '#60a5fa' : '#f87171'};font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
     <span style="font-size:12px;color:var(--muted);">${d.tool_doc}</span>
