@@ -561,13 +561,24 @@ INDEX_HTML = r"""<!DOCTYPE html>
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  .live-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); margin-right: 8px; vertical-align: middle;
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.7);
+    animation: pulse-ring 2s infinite;
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.65); }
+    70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
 </style>
 </head>
 <body>
 
 <header class="header">
   <div>
-    <h1 style="font-size:17px;">GitHub MCP Toolkit — Enterprise Guardrail Demo</h1>
+    <h1 style="font-size:17px;display:flex;align-items:center;"><span class="live-dot" title="MCP Sandbox Online"></span>GitHub MCP Toolkit — Enterprise Guardrail Demo</h1>
     <span style="font-size:12px;color:var(--muted);">13 Tools · 4 Resources · 2 Prompts · Hybrid RRF · 2-Phase Preview Token · SHA-256 Saga Chain · Outbound DLP & RBAC</span>
   </div>
   <div class="badges">
