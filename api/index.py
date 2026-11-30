@@ -525,10 +525,16 @@ INDEX_HTML = r"""<!DOCTYPE html>
   }
   .badge.green { color: #34d399; border-color: rgba(16,185,129,0.35); }
   .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    animation: fadeInUp 0.35s ease-out both;
   }
+  .grid-2 .card:nth-child(2) { animation-delay: 0.08s; }
   .card:hover { border-color: #323b54; box-shadow: 0 8px 28px rgba(0,0,0,0.28); }
   .card h2 { font-size: 16px; margin-bottom: 6px; }
   .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
