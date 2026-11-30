@@ -753,10 +753,15 @@ async function routeNow() {
     body: JSON.stringify({action: 'route_query', query})
   });
   const d = await res.json();
+  const isMatched = Boolean(d.predicted_tool);
+  const pill = isMatched
+    ? `<span class="state-pill open" style="margin-right:8px;">ROUTED</span>`
+    : `<span class="state-pill closed" style="margin-right:8px;">REJECTED</span>`;
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>Matched MCP Tool: <strong class="mono" style="color:#60a5fa;font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
+    <span>${pill}Matched MCP Tool: <strong class="mono" style="color:${isMatched ? '#60a5fa' : '#f87171'};font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
     <span style="font-size:12px;color:var(--muted);">${d.tool_doc}</span>
   </div>`;
+  flashElement('route-box');
 }
 
 function clearOutput() {
