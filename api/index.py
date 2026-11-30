@@ -596,6 +596,19 @@ INDEX_HTML = r"""<!DOCTYPE html>
     100% { border-color: var(--border); box-shadow: inset 0 2px 8px rgba(0,0,0,0.45); }
   }
   .flash-update { animation: flashBorder 0.7s ease-out; }
+  #toast-container {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    background: #171c2b; border: 1px solid var(--border); color: var(--text);
+    padding: 10px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: flex; align-items: center; gap: 8px;
+    animation: toastIn 0.25s ease-out forwards;
+  }
+  .toast.success { border-color: rgba(16,185,129,0.5); color: #34d399; }
+  .toast.info { border-color: rgba(59,130,246,0.5); color: #93c5fd; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 </style>
 </head>
 <body>
@@ -696,8 +709,24 @@ INDEX_HTML = r"""<!DOCTYPE html>
   </div>
 
 </main>
+<div id="toast-container"></div>
 
 <script>
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  container.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateY(6px)';
+    t.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+    setTimeout(() => t.remove(), 260);
+  }, 2400);
+}
+
 function setQ(q) { document.getElementById('q-input').value = q; routeNow(); }
 
 async function routeNow() {
@@ -717,6 +746,7 @@ async function routeNow() {
 
 function clearOutput() {
   document.getElementById('out-box').textContent = '// Console output cleared. Run an action on the left to inspect response...';
+  showToast('Console output cleared', 'info');
 }
 
 async function copyOutput() {
@@ -726,6 +756,7 @@ async function copyOutput() {
     const btn = event.target;
     const old = btn.textContent;
     btn.textContent = '✓ Copied!';
+    showToast('JSON response copied to clipboard', 'success');
     setTimeout(() => { btn.textContent = old; }, 1500);
   } catch(e) {
     console.error('Clipboard copy failed', e);
