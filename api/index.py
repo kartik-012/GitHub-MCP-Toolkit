@@ -630,6 +630,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <span style="font-size:12px;color:var(--muted);">13 Tools · 4 Resources · 2 Prompts · Hybrid RRF · 2-Phase Preview Token · SHA-256 Saga Chain · Outbound DLP & RBAC</span>
   </div>
   <div class="badges">
+    <span class="badge" id="rbac-badge" style="color:#93c5fd;border-color:rgba(59,130,246,0.35);">🔑 Role: admin</span>
     <span class="badge green">✓ Standard Eval: 80/80 (100%)</span>
     <span class="badge green">✓ Adversarial Eval: 20/20 (100%)</span>
     <span class="badge green">✓ Pytest: 140/140 Passed</span>
@@ -847,6 +848,10 @@ async function refreshState() {
   const st = await res.json();
   cachedIssues = st.issues || [];
   document.getElementById('freeze-btn').textContent = st.policy.allow_writes ? '🔒 Freeze Writes (Currently Allowed)' : '🔓 Unfreeze Writes (Currently FROZEN)';
+  const roleBadge = document.getElementById('rbac-badge');
+  if (roleBadge && st.policy && st.policy.active_role) {
+    roleBadge.textContent = `🔑 Role: ${st.policy.active_role}`;
+  }
   filterIssues();
 }
 
