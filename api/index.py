@@ -505,10 +505,17 @@ INDEX_HTML = r"""<!DOCTYPE html>
     --muted: #94a3b8; --blue: #3b82f6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding-bottom: 50px; }
+  body {
+    background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.08), transparent 42%),
+                radial-gradient(circle at 82% 8%, rgba(16,185,129,0.06), transparent 36%),
+                var(--bg);
+    color: var(--text); font-family: 'Inter', sans-serif; padding-bottom: 50px; min-height: 100vh;
+  }
   code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
   .header {
-    background: #10131d; border-bottom: 1px solid var(--border); padding: 16px 28px;
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(16, 19, 29, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border); padding: 16px 28px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   }
   .badges { display: flex; gap: 10px; flex-wrap: wrap; }
