@@ -749,6 +749,19 @@ INDEX_HTML = r"""<!DOCTYPE html>
   </div>
 
 </main>
+
+<footer style="max-width:1240px;margin:32px auto 0;padding:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);">
+  <div>
+    <strong>GitHub MCP Enterprise Toolkit</strong> · Autonomous agent security & governance engine
+  </div>
+  <div style="display:flex;gap:16px;">
+    <span>Model Context Protocol (MCP)</span>
+    <span>•</span>
+    <span>Zero-Leakage Outbound DLP</span>
+    <span>•</span>
+    <span>MIT License</span>
+  </div>
+</footer>
 <div id="toast-container"></div>
 
 <script>
