@@ -591,6 +591,11 @@ INDEX_HTML = r"""<!DOCTYPE html>
     border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes flashBorder {
+    0% { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(59,130,246,0.28); }
+    100% { border-color: var(--border); box-shadow: inset 0 2px 8px rgba(0,0,0,0.45); }
+  }
+  .flash-update { animation: flashBorder 0.7s ease-out; }
 </style>
 </head>
 <body>
@@ -727,13 +732,24 @@ async function copyOutput() {
   }
 }
 
+function flashElement(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('flash-update');
+  void el.offsetWidth;
+  el.classList.add('flash-update');
+}
+
 async function apiCall(payload) {
+  const out = document.getElementById('out-box');
+  out.textContent = '// Executing MCP guardrail action...';
   const res = await fetch('/api/execute', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify(payload)
   });
   const d = await res.json();
-  document.getElementById('out-box').textContent = JSON.stringify(d.result || d, null, 2);
+  out.textContent = JSON.stringify(d.result || d, null, 2);
+  flashElement('out-box');
   refreshState();
   return d;
 }
