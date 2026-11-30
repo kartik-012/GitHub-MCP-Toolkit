@@ -562,8 +562,15 @@ INDEX_HTML = r"""<!DOCTYPE html>
   button.danger:hover { background: rgba(239,68,68,0.28); box-shadow: 0 4px 12px rgba(239,68,68,0.2); }
   pre {
     background: #080a0f; border: 1px solid var(--border); border-radius: 8px;
-    padding: 14px; font-size: 12px; color: #cbd5e1; overflow-x: auto; white-space: pre-wrap;
+    padding: 14px; font-size: 12px; color: #cbd5e1; overflow-x: auto; overflow-y: auto;
+    white-space: pre-wrap; max-height: 360px; line-height: 1.55;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.45);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #090b10; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #2d3548; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
