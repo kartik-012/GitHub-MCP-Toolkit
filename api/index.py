@@ -518,7 +518,11 @@ INDEX_HTML = r"""<!DOCTYPE html>
   }
   .badge.green { color: #34d399; border-color: rgba(16,185,129,0.35); }
   .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { border-color: #323b54; box-shadow: 0 8px 28px rgba(0,0,0,0.28); }
   .card h2 { font-size: 16px; margin-bottom: 6px; }
   .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -526,15 +530,23 @@ INDEX_HTML = r"""<!DOCTYPE html>
   input {
     width: 100%; background: #090b10; border: 1px solid #2e364f; color: var(--text);
     padding: 10px 12px; border-radius: 8px; font-size: 13.5px; margin-bottom: 10px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    outline: none;
   }
+  input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
   .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
   button {
     background: var(--blue); color: #fff; border: none; padding: 8px 14px;
     border-radius: 7px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   }
+  button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.28); }
   button.sec { background: #1c2233; border: 1px solid #2e364f; color: #e2e8f0; }
+  button.sec:hover { background: #252d42; border-color: #3f4a6b; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
   button.warn { background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; }
+  button.warn:hover { background: rgba(245,158,11,0.28); box-shadow: 0 4px 12px rgba(245,158,11,0.2); }
   button.danger { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
+  button.danger:hover { background: rgba(239,68,68,0.28); box-shadow: 0 4px 12px rgba(239,68,68,0.2); }
   pre {
     background: #080a0f; border: 1px solid var(--border); border-radius: 8px;
     padding: 14px; font-size: 12px; color: #cbd5e1; overflow-x: auto; white-space: pre-wrap;
