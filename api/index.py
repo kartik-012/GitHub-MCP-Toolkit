@@ -585,6 +585,12 @@ INDEX_HTML = r"""<!DOCTYPE html>
     70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
     100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
   }
+  .spinner {
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid rgba(148,163,184,0.3); border-top-color: var(--blue);
+    border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -691,12 +697,13 @@ function setQ(q) { document.getElementById('q-input').value = q; routeNow(); }
 
 async function routeNow() {
   const query = document.getElementById('q-input').value;
+  const box = document.getElementById('route-box');
+  box.innerHTML = `<span style="color:var(--muted);font-size:12.5px;"><span class="spinner"></span>Routing prompt...</span>`;
   const res = await fetch('/api/execute', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify({action: 'route_query', query})
   });
   const d = await res.json();
-  const box = document.getElementById('route-box');
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
     <span>Matched MCP Tool: <strong class="mono" style="color:#60a5fa;font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
     <span style="font-size:12px;color:var(--muted);">${d.tool_doc}</span>
