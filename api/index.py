@@ -862,6 +862,19 @@ window.addEventListener('DOMContentLoaded', () => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       routeNow();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const qInput = document.getElementById('q-input');
+      if (qInput) { qInput.focus(); qInput.select(); }
+    } else if (e.key === 'Escape') {
+      const filterEl = document.getElementById('issue-filter');
+      if (document.activeElement === filterEl && filterEl.value) {
+        filterEl.value = '';
+        filterIssues();
+        showToast('Issue filter cleared', 'info');
+      } else if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        document.activeElement.blur();
+      }
     }
   });
 });
