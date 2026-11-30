@@ -529,6 +529,15 @@ INDEX_HTML = r"""<!DOCTYPE html>
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
   }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .shimmer-loading {
+    background: linear-gradient(90deg, rgba(255,255,255,0.02) 25%, rgba(255,255,255,0.07) 50%, rgba(255,255,255,0.02) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.8s infinite;
+  }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
