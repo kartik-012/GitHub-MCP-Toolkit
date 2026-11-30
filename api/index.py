@@ -505,6 +505,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     --muted: #94a3b8; --blue: #3b82f6; --green: #10b981; --amber: #f59e0b; --red: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: rgba(59,130,246,0.35); color: #ffffff; }
   body {
     background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.08), transparent 42%),
                 radial-gradient(circle at 82% 8%, rgba(16,185,129,0.06), transparent 36%),
