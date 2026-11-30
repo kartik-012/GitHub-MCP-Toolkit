@@ -554,6 +554,9 @@ INDEX_HTML = r"""<!DOCTYPE html>
     transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   }
   button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.28); }
+  button:active { transform: scale(0.97); }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
   button.sec { background: #1c2233; border: 1px solid #2e364f; color: #e2e8f0; }
   button.sec:hover { background: #252d42; border-color: #3f4a6b; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
   button.warn { background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; }
