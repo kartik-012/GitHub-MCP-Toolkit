@@ -16,7 +16,8 @@ import re
 import json
 import time
 import uuid
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import signal
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -997,7 +998,16 @@ class handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    host = os.getenv("HOST", "0.0.0.0")
     port = int(os.getenv("PORT", "8080"))
-    server = HTTPServer(("127.0.0.1", port), handler)
-    print(f"GitHub MCP Toolkit Web Console running at http://localhost:{port}")
-    server.serve_forever()
+    server = ThreadingHTTPServer((host, port), handler)
+
+    def _graceful_shutdown(signum, frame):
+        raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, _graceful_shutdown)
+    print(f"GitHub MCP Toolkit Web Console running at http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except (KeyboardInterrupt, SystemExit):
+        server.server_close()
