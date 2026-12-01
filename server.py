@@ -13,6 +13,7 @@ import time
 import json
 import logging
 import inspect
+import tempfile
 import functools
 from typing import Dict, Any
 
@@ -43,13 +44,32 @@ from tools import (
 
 # ---------------------------------------------------------------------------
 # Structured audit logger — writes one JSON object per line to tool_calls.log
+# Uses MCP_RUNTIME_DIR or /tmp automatically on read-only serverless runtimes (e.g. Vercel)
 # ---------------------------------------------------------------------------
-LOG_FILE = os.path.join(os.path.dirname(__file__), "tool_calls.log")
-logging.basicConfig(
-    filename=LOG_FILE,
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(message)s",
-)
+def resolve_runtime_dir() -> str:
+    """Return a writable runtime directory for logs, traces, and saga journals."""
+    explicit_dir = os.getenv("MCP_RUNTIME_DIR", "").strip()
+    if explicit_dir:
+        os.makedirs(explicit_dir, exist_ok=True)
+        return explicit_dir
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        return tempfile.gettempdir()
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+RUNTIME_DIR = resolve_runtime_dir()
+LOG_FILE = os.path.join(RUNTIME_DIR, "tool_calls.log")
+try:
+    logging.basicConfig(
+        filename=LOG_FILE,
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+    )
+except OSError:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s | %(levelname)s | %(message)s",
+    )
 logger = logging.getLogger("github_mcp_toolkit")
 
 
