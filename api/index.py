@@ -978,10 +978,19 @@ class handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    def _send_common_headers(self):
+        cors_origin = os.getenv("CORS_ALLOW_ORIGIN", "*")
+        self.send_header("Access-Control-Allow-Origin", cors_origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Hub-Signature-256, X-GitHub-Event, X-GitHub-Delivery")
+        self.send_header("X-Content-Type-Options", "nosniff")
+
     def _send_json(self, data: dict, status: int = 200):
         raw = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store, max-age=0")
+        self._send_common_headers()
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
@@ -990,9 +999,17 @@ class handler(BaseHTTPRequestHandler):
         raw = html.encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self._send_common_headers()
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_common_headers()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -1013,7 +1030,11 @@ class handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/execute":
             length = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
-            return self._send_json(handle_api_action(json.loads(body or "{}")))
+            try:
+                payload = json.loads(body or "{}")
+            except json.JSONDecodeError:
+                return self._send_json({"error": "Invalid JSON payload"}, status=400)
+            return self._send_json(handle_api_action(payload))
         if parsed.path == "/api/webhook":
             from webhook_handler import GitHubWebhookProcessor
             length = int(self.headers.get("Content-Length", 0))
