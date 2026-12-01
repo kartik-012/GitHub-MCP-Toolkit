@@ -940,12 +940,38 @@ window.addEventListener('DOMContentLoaded', () => {
 """
 
 
+def get_deployment_info() -> Dict[str, Any]:
+    """Detect cloud deployment runtime (Vercel, Render, Docker, or Local)."""
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        platform = "vercel"
+        env_name = os.getenv("VERCEL_ENV", "production")
+        region = os.getenv("VERCEL_REGION", "iad1")
+    elif os.getenv("RENDER") or os.getenv("RENDER_SERVICE_ID"):
+        platform = "render"
+        env_name = os.getenv("RENDER_GIT_BRANCH", "production")
+        region = os.getenv("RENDER_REGION", "oregon")
+    else:
+        platform = "local"
+        env_name = os.getenv("APP_ENV", "development")
+        region = "localhost"
+    return {
+        "status": "ok",
+        "platform": platform,
+        "environment": env_name,
+        "region": region,
+        "python_version": f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}",
+        "tools_registered": len(TOOLS_REGISTRY),
+        "sandbox_issues_count": len(SANDBOX["issues"]),
+    }
+
+
 class handler(BaseHTTPRequestHandler):
     """
-    HTTP Request Handler for Vercel Serverless Functions and local standalone dev server.
+    HTTP Request Handler for Vercel Serverless Functions, Render Web Services, and local dev.
     Serves the interactive web console UI and REST endpoints:
       - GET  /             -> Web Console HTML interface
-      - GET  /api/state    -> Sandbox repository issues and policy configuration
+      - GET  /api/health   -> Platform health check & deployment diagnostics
+      - GET  /api/state    -> Sandbox repository issues, policy configuration & runtime info
       - POST /api/execute  -> Dispatch tool actions and smart query routing
     """
 
@@ -970,8 +996,14 @@ class handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/api/health":
+            return self._send_json(get_deployment_info())
         if parsed.path == "/api/state":
-            return self._send_json({"issues": SANDBOX["issues"], "policy": SANDBOX["policy"]})
+            return self._send_json({
+                "issues": SANDBOX["issues"],
+                "policy": SANDBOX["policy"],
+                "runtime": get_deployment_info(),
+            })
         if parsed.path == "/api/benchmark":
             return self._send_json(_load_benchmarks())
         return self._send_html(INDEX_HTML)
