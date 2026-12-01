@@ -14,6 +14,7 @@ import json
 import time
 import uuid
 import logging
+import tempfile
 import threading
 from contextvars import ContextVar
 from contextlib import contextmanager
@@ -21,7 +22,19 @@ from typing import List, Dict, Any, Optional
 
 logger = logging.getLogger("github_mcp_toolkit")
 
-TRACES_FILE = os.path.join(os.path.dirname(__file__), "traces.jsonl")
+
+def _default_trace_dir() -> str:
+    """Resolve a writable directory for traces across local, Render, and Vercel."""
+    explicit_dir = os.getenv("MCP_RUNTIME_DIR", "").strip()
+    if explicit_dir:
+        os.makedirs(explicit_dir, exist_ok=True)
+        return explicit_dir
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        return tempfile.gettempdir()
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+TRACES_FILE = os.path.join(_default_trace_dir(), "traces.jsonl")
 MAX_TRACE_RECORDS = 1000
 _TRACE_FILE_LOCK = threading.RLock()
 _ACTIVE_TRACE: ContextVar[Optional["Trace"]] = ContextVar("_ACTIVE_TRACE", default=None)
