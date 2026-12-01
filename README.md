@@ -230,6 +230,14 @@ docker compose up -d
 docker compose logs -f
 ```
 
+### 3. Cloud Deployment (Vercel & Render)
+
+- **Vercel (Serverless Python Web Console)**: Uses [`vercel.json`](vercel.json) and [`.vercelignore`](.vercelignore) to deploy `api/index.py` with `/tmp` writable runtime paths and security headers.
+  ```bash
+  npx vercel --prod
+  ```
+- **Render (Persistent Web Service Blueprint)**: Uses [`render.yaml`](render.yaml) with automatic `HOST=0.0.0.0`, dynamic `PORT`, and health checks on `GET /api/health`. Connect the repository in the Render Dashboard as a **Blueprint** to deploy with zero manual setup.
+
 ---
 
 ## 🧪 Testing & Evaluation Benchmark
