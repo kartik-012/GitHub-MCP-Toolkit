@@ -3,11 +3,23 @@ import json
 import time
 import uuid
 import hashlib
+import tempfile
 import threading
 from typing import Dict, Any, List, Optional
 
 
-JOURNAL_FILE = os.path.join(os.path.dirname(__file__), "transactions.json")
+def _default_journal_dir() -> str:
+    """Resolve a writable directory for the Saga journal across local, Render, and Vercel."""
+    explicit_dir = os.getenv("MCP_RUNTIME_DIR", "").strip()
+    if explicit_dir:
+        os.makedirs(explicit_dir, exist_ok=True)
+        return explicit_dir
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        return tempfile.gettempdir()
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+JOURNAL_FILE = os.path.join(_default_journal_dir(), "transactions.json")
 GENESIS_HASH = "0" * 64
 _JOURNAL_LOCK = threading.Lock()
 
