@@ -666,6 +666,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <span style="font-size:12px;color:var(--muted);">13 Tools · 4 Resources · 2 Prompts · Hybrid RRF · 2-Phase Preview Token · SHA-256 Saga Chain · Outbound DLP & RBAC</span>
   </div>
   <div class="badges">
+    <span class="badge" id="runtime-badge" title="Active deployment environment detected from server runtime" style="color:#c4b5fd;border-color:rgba(139,92,246,0.35);">☁️ Env: local</span>
     <span class="badge" id="rbac-badge" title="Active Role-Based Access Control persona" style="color:#93c5fd;border-color:rgba(59,130,246,0.35);">🔑 Role: admin</span>
     <span class="badge green" title="Deterministic benchmark suite covering tool execution contracts">✓ Standard Eval: 80/80 (100%)</span>
     <span class="badge green" title="Adversarial evaluation suite testing prompt-injection and DLP leakage defense">✓ Adversarial Eval: 20/20 (100%)</span>
@@ -907,6 +908,12 @@ async function refreshState() {
   const roleBadge = document.getElementById('rbac-badge');
   if (roleBadge && st.policy && st.policy.active_role) {
     roleBadge.textContent = `🔑 Role: ${st.policy.active_role}`;
+  }
+  const rtBadge = document.getElementById('runtime-badge');
+  if (rtBadge && st.runtime && st.runtime.platform) {
+    const plat = st.runtime.platform.toUpperCase();
+    rtBadge.textContent = `☁️ Env: ${plat} (${st.runtime.environment || 'prod'})`;
+    rtBadge.title = `Platform: ${st.runtime.platform} | Region: ${st.runtime.region} | Python ${st.runtime.python_version}`;
   }
   filterIssues();
 }
