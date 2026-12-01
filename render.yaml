@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: github-mcp-toolkit
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python api/index.py
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PORT
+        value: "10000"
+      - key: MCP_AGENT_ROLE
+        value: "maintainer"
+      - key: MCP_RUNTIME_DIR
+        value: "/tmp/mcp-runtime"
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_USERNAME
+        sync: false
+      - key: GITHUB_WEBHOOK_SECRET
+        sync: false
