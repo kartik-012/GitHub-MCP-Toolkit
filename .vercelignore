@@ -1,0 +1,25 @@
+# Virtual environments & caches
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Tests & static documentation assets (eval/*.json is kept for /api/benchmark)
+tests/
+docs/
+.github/
+
+# Secrets & local runtime logs
+.env
+tool_calls.log
+traces.jsonl
+transactions.json
+
+# Container / local build artifacts
+Dockerfile
+docker-compose.yml
+Makefile
+*.tmp
+.DS_Store
