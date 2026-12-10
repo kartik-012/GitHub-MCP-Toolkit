@@ -490,6 +490,14 @@ def handle_api_action(payload: dict) -> dict:
         )
         return {"result": res}
 
+    if action == "reset_sandbox":
+        SANDBOX["issues"] = [dict(i, labels=list(i["labels"])) for i in SEEDED_ISSUES]
+        SANDBOX["policy"]["allow_writes"] = True
+        SANDBOX["policy"]["active_role"] = "admin"
+        SANDBOX["rate_remaining"] = 4991
+        SANDBOX["breaker"].reset()
+        return {"result": {"status": "sandbox_reset", "issues_count": len(SANDBOX["issues"])}}
+
     return {"error": "Unknown action"}
 
 
@@ -732,6 +740,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <button class="sec" onclick="apiCall({action:'webhook_ping'})">🏓 Ping Webhook Event</button>
           <button class="danger" onclick="apiCall({action:'toggle_freeze'})" id="freeze-btn">🔒 Toggle Policy Write-Freeze</button>
           <button class="sec" onclick="apiCall({action:'compliance_snapshot'})">📋 Export SOC-2 Snapshot</button>
+          <button class="sec" onclick="apiCall({action:'reset_sandbox'})" title="Restore seeded issues and default policy">🔄 Reset Sandbox</button>
         </div>
       </div>
     </section>
