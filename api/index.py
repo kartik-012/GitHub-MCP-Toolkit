@@ -753,6 +753,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
         <div style="display:flex;gap:6px;">
           <button class="sec" onclick="clearOutput()" style="padding:4px 8px;font-size:11.5px;">Clear</button>
           <button class="sec" onclick="copyOutput()" style="padding:4px 10px;font-size:11.5px;">📋 Copy JSON</button>
+          <button class="sec" onclick="downloadOutput()" title="Download JSON output as file" style="padding:4px 10px;font-size:11.5px;">⬇ Export</button>
         </div>
       </div>
       <p>Structured JSON response from the MCP server:</p>
@@ -843,6 +844,20 @@ async function copyOutput() {
   } catch(e) {
     console.error('Clipboard copy failed', e);
   }
+}
+
+function downloadOutput() {
+  const text = document.getElementById('out-box').textContent;
+  const blob = new Blob([text], {type: 'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `mcp-guardrail-output-${Date.now()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('JSON response exported', 'success');
 }
 
 function flashElement(id) {
