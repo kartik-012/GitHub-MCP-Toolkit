@@ -16,7 +16,7 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from api.index import get_deployment_info, handler
+from api.index import get_deployment_info, handle_api_action, handler, SANDBOX
 from server import resolve_runtime_dir
 from tracer import _default_trace_dir
 from transaction_journal import _default_journal_dir
@@ -130,3 +130,20 @@ class TestWebConsoleHttpEndpoints:
         with pytest.raises(urllib.error.HTTPError) as exc_info:
             urllib.request.urlopen(req)
         assert exc_info.value.code == 400
+
+    def test_state_endpoint_exposes_quota_and_runtime(self, live_server):
+        with urllib.request.urlopen(f"{live_server}/api/state") as resp:
+            assert resp.status == 200
+            body = json.loads(resp.read().decode("utf-8"))
+        assert isinstance(body["rate_remaining"], int)
+        assert body["runtime"]["status"] == "ok"
+        assert isinstance(body["issues"], list)
+
+    def test_reset_sandbox_restores_policy_and_issues(self):
+        handle_api_action({"action": "toggle_freeze"})
+        handle_api_action({"action": "rbac_switch", "role": "read_only"})
+        res = handle_api_action({"action": "reset_sandbox"})
+        assert res["result"]["status"] == "sandbox_reset"
+        assert SANDBOX["policy"]["allow_writes"] is True
+        assert SANDBOX["policy"]["active_role"] == "admin"
+        assert SANDBOX["rate_remaining"] == 4991
