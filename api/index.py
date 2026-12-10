@@ -739,6 +739,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <button class="sec" onclick="apiCall({action:'rbac_switch'})">🔑 Cycle RBAC Role</button>
           <button class="warn" onclick="apiCall({action:'undo_last'})">↩️ Undo Last Write (Saga Rollback)</button>
           <button class="sec" onclick="apiCall({action:'webhook_ping'})">🏓 Ping Webhook Event</button>
+          <button class="warn" onclick="apiCall({action:'chaos_drill'})" title="Simulate transient 502 fault injection drill">🌪️ Run Chaos Fault Drill</button>
           <button class="danger" onclick="apiCall({action:'toggle_freeze'})" id="freeze-btn">🔒 Toggle Policy Write-Freeze</button>
           <button class="sec" onclick="apiCall({action:'compliance_snapshot'})">📋 Export SOC-2 Snapshot</button>
           <button class="sec" onclick="apiCall({action:'reset_sandbox'})" title="Restore seeded issues and default policy">🔄 Reset Sandbox</button>
