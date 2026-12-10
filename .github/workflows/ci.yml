@@ -34,3 +34,8 @@ jobs:
 
       - name: Run 100-Query Evaluation Harness (Standard + Adversarial)
         run: python eval/run_eval.py
+
+      - name: Verify Vercel & Render Deployment Readiness
+        run: |
+          python -m json.tool vercel.json > /dev/null
+          python -c "from api.index import get_deployment_info; info = get_deployment_info(); assert info['status'] == 'ok'; print(info)"
