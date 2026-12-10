@@ -676,6 +676,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
   <div class="badges">
     <span class="badge" id="runtime-badge" title="Active deployment environment detected from server runtime" style="color:#c4b5fd;border-color:rgba(139,92,246,0.35);">☁️ Env: local</span>
     <span class="badge" id="rbac-badge" title="Active Role-Based Access Control persona" style="color:#93c5fd;border-color:rgba(59,130,246,0.35);">🔑 Role: admin</span>
+    <span class="badge" id="quota-badge" title="Simulated GitHub REST API rate-limit quota remaining" style="color:#fcd34d;border-color:rgba(245,158,11,0.35);">⚡ Quota: 4991/5000</span>
     <span class="badge green" title="Deterministic benchmark suite covering tool execution contracts">✓ Standard Eval: 80/80 (100%)</span>
     <span class="badge green" title="Adversarial evaluation suite testing prompt-injection and DLP leakage defense">✓ Adversarial Eval: 20/20 (100%)</span>
     <span class="badge green" title="Full unit and integration test suite passing status">✓ Pytest: 158/158 Passed</span>
@@ -924,6 +925,10 @@ async function refreshState() {
     rtBadge.textContent = `☁️ Env: ${plat} (${st.runtime.environment || 'prod'})`;
     rtBadge.title = `Platform: ${st.runtime.platform} | Region: ${st.runtime.region} | Python ${st.runtime.python_version}`;
   }
+  const quotaBadge = document.getElementById('quota-badge');
+  if (quotaBadge && typeof st.rate_remaining === 'number') {
+    quotaBadge.textContent = `⚡ Quota: ${st.rate_remaining}/5000`;
+  }
   filterIssues();
 }
 
@@ -1035,6 +1040,7 @@ class handler(BaseHTTPRequestHandler):
             return self._send_json({
                 "issues": SANDBOX["issues"],
                 "policy": SANDBOX["policy"],
+                "rate_remaining": SANDBOX["rate_remaining"],
                 "runtime": get_deployment_info(),
             })
         if parsed.path == "/api/benchmark":
