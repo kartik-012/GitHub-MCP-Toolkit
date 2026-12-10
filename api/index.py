@@ -750,7 +750,8 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <section class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <h2 style="margin-bottom:0;">Live Guardrail Output & Sandbox Issues</h2>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="latency-pill" class="badge" style="font-size:11px;padding:3px 8px;color:var(--muted);" title="Last API call round-trip latency">⏱ -- ms</span>
           <button class="sec" onclick="clearOutput()" style="padding:4px 8px;font-size:11.5px;">Clear</button>
           <button class="sec" onclick="copyOutput()" style="padding:4px 10px;font-size:11.5px;">📋 Copy JSON</button>
           <button class="sec" onclick="downloadOutput()" title="Download JSON output as file" style="padding:4px 10px;font-size:11.5px;">⬇ Export</button>
@@ -871,11 +872,15 @@ function flashElement(id) {
 async function apiCall(payload) {
   const out = document.getElementById('out-box');
   out.textContent = '// Executing MCP guardrail action...';
+  const t0 = performance.now();
   const res = await fetch('/api/execute', {
     method: 'POST', headers: {'Content-Type':'application/json'},
     body: JSON.stringify(payload)
   });
   const d = await res.json();
+  const elapsed = Math.round(performance.now() - t0);
+  const lat = document.getElementById('latency-pill');
+  if (lat) { lat.textContent = `⏱ ${elapsed} ms`; }
   out.textContent = JSON.stringify(d.result || d, null, 2);
   flashElement('out-box');
   showToast(`Action '${payload.action || 'execute'}' completed`, 'success');
