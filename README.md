@@ -174,7 +174,9 @@ github-mcp-toolkit/
 ├── policy.json                  # Declarative RBAC/ABAC & velocity policy rules (editable without redeploy)
 ├── Dockerfile                   # Production container definition (SSE transport ready)
 ├── docker-compose.yml           # Stack orchestration service
+├── render.yaml                  # Render Blueprint deployment configuration (/api/health)
 ├── vercel.json                  # Serverless web demo deployment configuration
+├── .vercelignore                # Keeps serverless bundle lean by excluding venv/tests/logs
 ├── tools/                       # 13 modular MCP tool implementations
 ├── eval/
 │   ├── run_eval.py              # 100-query dual benchmark (Router + Live Ollama LLM mode) + parity verifier
@@ -184,6 +186,7 @@ github-mcp-toolkit/
     ├── conftest.py              # Isolated PyGithub client fixtures
     ├── test_github_client.py    # Client layer tests
     ├── test_tools.py            # Tool guardrail integration tests
+    ├── test_deploy_env.py       # Vercel/Render deployment, /api/health, and HTTP security tests
     └── test_advanced_features.py # 102 subsystem, concurrency, cryptographic, and chaos resilience tests
 ```
 

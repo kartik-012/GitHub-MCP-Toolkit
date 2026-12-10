@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.6.0] - 2026-12-10
+
+### Added
+- **Vercel & Render Deployment Readiness (`render.yaml`, `vercel.json`, `.vercelignore`, `.env.example`)**: Added Render Web Service Blueprint, lean `.vercelignore`, `MCP_RUNTIME_DIR` / `/tmp` writable runtime directory fallbacks (`server.py`, `tracer.py`, `transaction_journal.py`), and `0.0.0.0` `ThreadingHTTPServer` binding with `SIGTERM` handling.
+- **Health, CORS & Security Headers (`api/index.py`)**: Added `GET /api/health` runtime probe, `OPTIONS` CORS preflight support, `X-Content-Type-Options`/`X-Frame-Options` headers, and HTTP `400` validation for malformed JSON requests.
+- **Web Console Enhancements (`api/index.py`)**: Added live cloud environment badge (`Vercel` / `Render` / `Local`), live API quota meter, response latency pill, Chaos Fault Drill button, JSON Export download button, and Reset Sandbox action.
+- **Deployment Test Suite (`tests/test_deploy_env.py`)**: Added dedicated tests covering deployment manifests, runtime path resolution, and HTTP endpoints.
+
+---
+
 ## [3.5.0] - 2026-11-27
 
 ### Added
