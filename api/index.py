@@ -498,6 +498,12 @@ def handle_api_action(payload: dict) -> dict:
         SANDBOX["breaker"].reset()
         return {"result": {"status": "sandbox_reset", "issues_count": len(SANDBOX["issues"])}}
 
+    if action == "semantic_search":
+        fn = _get_demo_tool_fn("semantic_search_issues")
+        query = payload.get("query", "authentication token database timeout").strip()
+        res = fn(query=query, repo_name=payload.get("repo_name", ""), top_k=int(payload.get("top_k", 3)))
+        return {"result": res}
+
     return {"error": "Unknown action"}
 
 
@@ -743,6 +749,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <button class="warn" onclick="apiCall({action:'chaos_drill'})" title="Simulate transient 502 fault injection drill">🌪️ Run Chaos Fault Drill</button>
           <button class="danger" onclick="apiCall({action:'toggle_freeze'})" id="freeze-btn">🔒 Toggle Policy Write-Freeze</button>
           <button class="sec" onclick="apiCall({action:'compliance_snapshot'})">📋 Export SOC-2 Snapshot</button>
+          <button class="sec" onclick="apiCall({action:'semantic_search',query:'authentication timeout'})" title="Run Hybrid RRF + TF-IDF search on sandbox issues">🔍 Hybrid RRF Search</button>
           <button class="sec" onclick="apiCall({action:'reset_sandbox'})" title="Restore seeded issues and default policy">🔄 Reset Sandbox</button>
         </div>
       </div>
