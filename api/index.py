@@ -881,19 +881,26 @@ async function apiCall(payload) {
   const out = document.getElementById('out-box');
   out.textContent = '// Executing MCP guardrail action...';
   const t0 = performance.now();
-  const res = await fetch('/api/execute', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify(payload)
-  });
-  const d = await res.json();
-  const elapsed = Math.round(performance.now() - t0);
-  const lat = document.getElementById('latency-pill');
-  if (lat) { lat.textContent = `⏱ ${elapsed} ms`; }
-  out.textContent = JSON.stringify(d.result || d, null, 2);
-  flashElement('out-box');
-  showToast(`Action '${payload.action || 'execute'}' completed`, 'success');
-  refreshState();
-  return d;
+  try {
+    const res = await fetch('/api/execute', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    const elapsed = Math.round(performance.now() - t0);
+    const lat = document.getElementById('latency-pill');
+    if (lat) { lat.textContent = `⏱ ${elapsed} ms`; }
+    if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+    out.textContent = JSON.stringify(d.result || d, null, 2);
+    flashElement('out-box');
+    showToast(`Action '${payload.action || 'execute'}' completed`, 'success');
+    refreshState();
+    return d;
+  } catch (err) {
+    out.textContent = JSON.stringify({error: err.message}, null, 2);
+    showToast(`Execution error: ${err.message}`, 'error');
+    return {error: err.message};
+  }
 }
 
 async function runBulk(confirmed) {
@@ -940,25 +947,30 @@ function filterIssues() {
 }
 
 async function refreshState() {
-  const res = await fetch('/api/state');
-  const st = await res.json();
-  cachedIssues = st.issues || [];
-  document.getElementById('freeze-btn').textContent = st.policy.allow_writes ? '🔒 Freeze Writes (Currently Allowed)' : '🔓 Unfreeze Writes (Currently FROZEN)';
-  const roleBadge = document.getElementById('rbac-badge');
-  if (roleBadge && st.policy && st.policy.active_role) {
-    roleBadge.textContent = `🔑 Role: ${st.policy.active_role}`;
+  try {
+    const res = await fetch('/api/state');
+    if (!res.ok) return;
+    const st = await res.json();
+    cachedIssues = st.issues || [];
+    document.getElementById('freeze-btn').textContent = st.policy.allow_writes ? '🔒 Freeze Writes (Currently Allowed)' : '🔓 Unfreeze Writes (Currently FROZEN)';
+    const roleBadge = document.getElementById('rbac-badge');
+    if (roleBadge && st.policy && st.policy.active_role) {
+      roleBadge.textContent = `🔑 Role: ${st.policy.active_role}`;
+    }
+    const rtBadge = document.getElementById('runtime-badge');
+    if (rtBadge && st.runtime && st.runtime.platform) {
+      const plat = st.runtime.platform.toUpperCase();
+      rtBadge.textContent = `☁️ Env: ${plat} (${st.runtime.environment || 'prod'})`;
+      rtBadge.title = `Platform: ${st.runtime.platform} | Region: ${st.runtime.region} | Python ${st.runtime.python_version}`;
+    }
+    const quotaBadge = document.getElementById('quota-badge');
+    if (quotaBadge && typeof st.rate_remaining === 'number') {
+      quotaBadge.textContent = `⚡ Quota: ${st.rate_remaining}/5000`;
+    }
+    filterIssues();
+  } catch (err) {
+    console.error('State refresh failed', err);
   }
-  const rtBadge = document.getElementById('runtime-badge');
-  if (rtBadge && st.runtime && st.runtime.platform) {
-    const plat = st.runtime.platform.toUpperCase();
-    rtBadge.textContent = `☁️ Env: ${plat} (${st.runtime.environment || 'prod'})`;
-    rtBadge.title = `Platform: ${st.runtime.platform} | Region: ${st.runtime.region} | Python ${st.runtime.python_version}`;
-  }
-  const quotaBadge = document.getElementById('quota-badge');
-  if (quotaBadge && typeof st.rate_remaining === 'number') {
-    quotaBadge.textContent = `⚡ Quota: ${st.rate_remaining}/5000`;
-  }
-  filterIssues();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
