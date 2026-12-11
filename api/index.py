@@ -644,6 +644,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
   }
   .toast.success { border-color: rgba(16,185,129,0.5); color: #34d399; }
   .toast.info { border-color: rgba(59,130,246,0.5); color: #93c5fd; }
+  .toast.error { border-color: rgba(239,68,68,0.55); color: #f87171; }
   @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
   tbody tr { transition: background 0.15s ease; }
   tbody tr:hover { background: rgba(59,130,246,0.06); }
@@ -811,21 +812,28 @@ async function routeNow() {
   const query = document.getElementById('q-input').value;
   const box = document.getElementById('route-box');
   box.innerHTML = `<span style="color:var(--muted);font-size:12.5px;"><span class="spinner"></span>Routing prompt...</span>`;
-  const res = await fetch('/api/execute', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({action: 'route_query', query})
-  });
-  const d = await res.json();
-  const isMatched = Boolean(d.predicted_tool);
-  const pill = isMatched
-    ? `<span class="state-pill open" style="margin-right:8px;">ROUTED</span>`
-    : `<span class="state-pill closed" style="margin-right:8px;">REJECTED</span>`;
-  box.style.borderColor = isMatched ? 'rgba(59,130,246,0.45)' : 'rgba(239,68,68,0.45)';
-  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span>${pill}Matched MCP Tool: <strong class="mono" style="color:${isMatched ? '#60a5fa' : '#f87171'};font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
-    <span style="font-size:12px;color:var(--muted);">${d.tool_doc}</span>
-  </div>`;
-  flashElement('route-box');
+  try {
+    const res = await fetch('/api/execute', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({action: 'route_query', query})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const d = await res.json();
+    const isMatched = Boolean(d.predicted_tool);
+    const pill = isMatched
+      ? `<span class="state-pill open" style="margin-right:8px;">ROUTED</span>`
+      : `<span class="state-pill closed" style="margin-right:8px;">REJECTED</span>`;
+    box.style.borderColor = isMatched ? 'rgba(59,130,246,0.45)' : 'rgba(239,68,68,0.45)';
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span>${pill}Matched MCP Tool: <strong class="mono" style="color:${isMatched ? '#60a5fa' : '#f87171'};font-size:15px;">${d.predicted_tool || 'None (Out-of-Domain Rejected)'}</strong></span>
+      <span style="font-size:12px;color:var(--muted);">${d.tool_doc}</span>
+    </div>`;
+    flashElement('route-box');
+  } catch (err) {
+    box.style.borderColor = 'rgba(239,68,68,0.55)';
+    box.innerHTML = `<span style="color:#f87171;font-size:13px;">Routing error: ${err.message}</span>`;
+    showToast(`Routing failed: ${err.message}`, 'error');
+  }
 }
 
 function clearOutput() {
