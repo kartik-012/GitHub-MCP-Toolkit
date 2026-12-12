@@ -514,6 +514,11 @@ def handle_api_action(payload: dict) -> dict:
         res = fn(limit=int(payload.get("limit", 5)))
         return {"result": res}
 
+    if action == "rate_limit":
+        fn = _get_demo_tool_fn("get_rate_limit_status")
+        res = fn()
+        return {"result": res}
+
     return {"error": "Unknown action"}
 
 
@@ -762,6 +767,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <button class="sec" onclick="apiCall({action:'semantic_search',query:'authentication timeout'})" title="Run Hybrid RRF + TF-IDF search on sandbox issues">🔍 Hybrid RRF Search</button>
           <button class="sec" onclick="apiCall({action:'trace_history'})" title="Inspect execution spans and p50/p95 SLO telemetry">📈 Trace & SLO</button>
           <button class="sec" onclick="apiCall({action:'tx_history'})" title="Verify SHA-256 hash-chained Saga transaction history">🧾 Saga Audit Chain</button>
+          <button class="sec" onclick="apiCall({action:'rate_limit'})" title="Check simulated GitHub REST API rate-limit quota">⚡ Check Rate Limit</button>
           <button class="sec" onclick="apiCall({action:'reset_sandbox'})" title="Restore seeded issues and default policy">🔄 Reset Sandbox</button>
         </div>
       </div>
