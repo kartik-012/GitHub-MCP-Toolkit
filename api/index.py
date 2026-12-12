@@ -7,7 +7,7 @@ Provides a clean, simple, and intuitive web interface for testing:
      Prompt-Injection Sandbox, ABAC Policy Freeze, Circuit Breaker, Saga Undo)
   3. Live 100-Query Benchmark Scorecard (80 Standard + 20 Adversarial)
 
-Runs both locally (`python api/index.py` -> http://localhost:8080) and on Vercel.
+Runs locally (`python api/index.py` -> http://localhost:8080), on Render (`render.yaml`), and on Vercel (`vercel.json`).
 """
 
 import os

@@ -4,7 +4,7 @@
 [![MCP Spec Version](https://img.shields.io/badge/MCP-1.0.0-green.svg)](https://modelcontextprotocol.io/)
 [![ADRs: 12 Decisions](https://img.shields.io/badge/adrs-12%20decisions-purple.svg)](DECISIONS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 158 passed](https://img.shields.io/badge/tests-158%20passed-brightgreen.svg)]()
+[![Tests: 170+ passed](https://img.shields.io/badge/tests-170%2B%20passed-brightgreen.svg)]()
 [![Standard Eval: 100%](https://img.shields.io/badge/standard%20eval-100%25-brightgreen.svg)]()
 [![Adversarial Eval: 100%](https://img.shields.io/badge/adversarial%20eval-100%25-brightgreen.svg)]()
 [![Docker: Ready](https://img.shields.io/badge/docker-ready-blue.svg)](Dockerfile)
@@ -240,6 +240,7 @@ docker compose logs -f
   npx vercel --prod
   ```
 - **Render (Persistent Web Service Blueprint)**: Uses [`render.yaml`](render.yaml) with automatic `HOST=0.0.0.0`, dynamic `PORT`, and health checks on `GET /api/health`. Connect the repository in the Render Dashboard as a **Blueprint** to deploy with zero manual setup.
+- **Local Web Console**: Run `make web` (or `python api/index.py`) and visit `http://localhost:8080` to test prompt routing, DLP, RBAC, Chaos drills, Hybrid RRF Search, Trace/SLO telemetry, and Saga Audit Chain live.
 
 ---
 
