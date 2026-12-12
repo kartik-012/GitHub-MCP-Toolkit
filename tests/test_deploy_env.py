@@ -147,3 +147,27 @@ class TestWebConsoleHttpEndpoints:
         assert SANDBOX["policy"]["allow_writes"] is True
         assert SANDBOX["policy"]["active_role"] == "admin"
         assert SANDBOX["rate_remaining"] == 4991
+
+    def test_favicon_returns_204(self, live_server):
+        with urllib.request.urlopen(f"{live_server}/favicon.ico") as resp:
+            assert resp.status == 204
+
+    def test_inspector_actions_execute_real_mcp_tools(self, monkeypatch, tmp_path):
+        monkeypatch.setattr("tracer.TRACES_FILE", str(tmp_path / "inspector_traces.jsonl"))
+        monkeypatch.setattr("transaction_journal.JOURNAL_FILE", str(tmp_path / "inspector_tx.json"))
+
+        sem = handle_api_action({"action": "semantic_search", "query": "authentication"})["result"]
+        assert sem["status"] == "success"
+        assert sem["ranking_method"] == "hybrid_rrf_tfidf"
+
+        tr = handle_api_action({"action": "trace_history"})["result"]
+        assert tr["status"] == "success"
+        assert "slo_summary" in tr
+
+        tx = handle_api_action({"action": "tx_history"})["result"]
+        assert tx["status"] == "success"
+        assert "integrity" in tx
+
+        rl = handle_api_action({"action": "rate_limit"})["result"]
+        assert rl["limit"] == 5000
+        assert rl["remaining"] == SANDBOX["rate_remaining"]
