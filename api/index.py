@@ -678,6 +678,8 @@ INDEX_HTML = r"""<!DOCTYPE html>
   }
   .state-pill.open { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
   .state-pill.closed { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+  .tab-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 3px 9px; font-size: 11px; border-radius: 6px; }
+  .tab-btn.active { background: rgba(59,130,246,0.18); border-color: rgba(59,130,246,0.45); color: #93c5fd; }
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after {
       animation-duration: 0.01ms !important;
@@ -785,10 +787,15 @@ INDEX_HTML = r"""<!DOCTYPE html>
       </div>
       <p>Structured JSON response from the MCP server:</p>
       <pre id="out-box">// Click any action on the left to inspect the guardrail response...</pre>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;">
           <h2 style="margin-bottom:0;font-size:14px;">Repository Issues State</h2>
           <span id="issue-count" class="badge" style="font-size:11px;padding:2px 8px;color:var(--muted);">0</span>
+          <div style="display:flex;gap:4px;" role="group" aria-label="Filter by issue state">
+            <button class="tab-btn active" onclick="setStateFilter('all', this)">All</button>
+            <button class="tab-btn" onclick="setStateFilter('open', this)">Open</button>
+            <button class="tab-btn" onclick="setStateFilter('closed', this)">Closed</button>
+          </div>
         </div>
         <input type="text" id="issue-filter" placeholder="Filter issues... (Esc)" style="width:170px;margin-bottom:0;padding:4px 8px;font-size:11.5px;" oninput="filterIssues()" />
       </div>
@@ -937,6 +944,14 @@ async function runBulk(confirmed) {
 }
 
 let cachedIssues = [];
+let activeStateFilter = 'all';
+
+function setStateFilter(state, btn) {
+  activeStateFilter = state;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  filterIssues();
+}
 
 function renderIssues(list) {
   const countEl = document.getElementById('issue-count');
@@ -961,8 +976,9 @@ function renderIssues(list) {
 
 function filterIssues() {
   const term = (document.getElementById('issue-filter').value || '').toLowerCase().trim();
-  if (!term) { renderIssues(cachedIssues); return; }
-  const filtered = cachedIssues.filter(i =>
+  const base = activeStateFilter === 'all' ? cachedIssues : cachedIssues.filter(i => i.state === activeStateFilter);
+  if (!term) { renderIssues(base); return; }
+  const filtered = base.filter(i =>
     i.title.toLowerCase().includes(term) ||
     i.repo.toLowerCase().includes(term) ||
     i.state.toLowerCase().includes(term) ||
