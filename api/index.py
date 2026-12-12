@@ -504,6 +504,11 @@ def handle_api_action(payload: dict) -> dict:
         res = fn(query=query, repo_name=payload.get("repo_name", ""), top_k=int(payload.get("top_k", 3)))
         return {"result": res}
 
+    if action == "trace_history":
+        fn = _get_demo_tool_fn("get_trace_history")
+        res = fn(limit=int(payload.get("limit", 5)), export_otlp=bool(payload.get("export_otlp", False)))
+        return {"result": res}
+
     return {"error": "Unknown action"}
 
 
@@ -750,6 +755,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
           <button class="danger" onclick="apiCall({action:'toggle_freeze'})" id="freeze-btn">🔒 Toggle Policy Write-Freeze</button>
           <button class="sec" onclick="apiCall({action:'compliance_snapshot'})">📋 Export SOC-2 Snapshot</button>
           <button class="sec" onclick="apiCall({action:'semantic_search',query:'authentication timeout'})" title="Run Hybrid RRF + TF-IDF search on sandbox issues">🔍 Hybrid RRF Search</button>
+          <button class="sec" onclick="apiCall({action:'trace_history'})" title="Inspect execution spans and p50/p95 SLO telemetry">📈 Trace & SLO</button>
           <button class="sec" onclick="apiCall({action:'reset_sandbox'})" title="Restore seeded issues and default policy">🔄 Reset Sandbox</button>
         </div>
       </div>
